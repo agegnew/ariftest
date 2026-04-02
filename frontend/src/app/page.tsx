@@ -38,6 +38,13 @@ export default function Home() {
         </div>
       </div>
 
+      <a
+        href="/users"
+        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors"
+      >
+        Manage Users →
+      </a>
+
       <p className="text-xs text-zinc-600">
         Scaffolded by LTS-OS
       </p>
