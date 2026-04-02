@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "arif-db": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://app_user:dc978612910a52eafaaf2a544c5a502f@localhost:10005/arif"]
+    }
+  }
+}

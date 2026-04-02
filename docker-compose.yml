@@ -1,0 +1,59 @@
+services:
+  database:
+    image: pgvector/pgvector:pg16
+    container_name: arif-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: dc978612910a52eafaaf2a544c5a502f
+      POSTGRES_DB: arif
+    ports:
+      - "10005:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d arif"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: arif-backend
+    restart: unless-stopped
+    ports:
+      - "10004:4000"
+    volumes:
+      - ./backend/src:/app/src
+    environment:
+      - PORT=4000
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://app_user:dc978612910a52eafaaf2a544c5a502f@database:5432/arif
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: arif-frontend
+    restart: unless-stopped
+    ports:
+      - "10003:3000"
+    volumes:
+      - ./frontend/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+      - NEXT_PUBLIC_API_URL=http://localhost:10004
+      - API_URL=http://backend:4000
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
